@@ -22,7 +22,7 @@ fun DashboardScreen(uiState: GpuInsightUiState, modifier: Modifier = Modifier) {
             Column {
                 Text("GPU Cluster Dashboard", style = MaterialTheme.typography.headlineLarge)
                 Spacer(Modifier.height(4.dp))
-                Text("${uiState.metrics.size} GPUs monitored",
+                Text("Demo: these ${uiState.metrics.size} GPUs and all their values are made up",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             }
