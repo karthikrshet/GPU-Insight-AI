@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.*
+import com.example.domain.AlertRules
 import com.example.ui.navigation.*
 import com.example.ui.screens.*
 import com.example.ui.theme.GPUInsightTheme
@@ -43,8 +44,8 @@ fun GpuInsightApp(viewModel: GpuInsightViewModel) {
         NavHost(navController, GpuScreen.Dashboard.route,
             modifier = Modifier.padding(inner).fillMaxSize()) {
             composable(GpuScreen.Dashboard.route)  { DashboardScreen(uiState) }
-            composable(GpuScreen.AiAdvisor.route)  { AiAdvisorScreen(uiState, viewModel::analyzeError) }
-            composable(GpuScreen.Alerts.route)     { AlertsScreen() }
+            composable(GpuScreen.AiAdvisor.route)  { AiAdvisorScreen(uiState, onAnalyzeError = { viewModel.analyzeError(it) }) }
+            composable(GpuScreen.Alerts.route)     { AlertsScreen(AlertRules.alertsFor(uiState.metrics)) }
             composable(GpuScreen.Processes.route)  { ProcessMonitorScreen() }
             composable(GpuScreen.Security.route)   { SecurityReportsScreen() }
         }

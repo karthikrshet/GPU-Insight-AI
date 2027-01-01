@@ -9,7 +9,7 @@
   "minSdk": 26,
   "targetSdk": 35,
   "architecture": "MVVM + Clean Architecture + Hilt",
-  "ai": "Google Gemini Pro",
+  "ai": "Google Gemini",
   "database": "Room + DataStore",
   "background": "WorkManager",
   "features": [

@@ -8,14 +8,15 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONException
 import org.json.JSONObject
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
 
 /**
- * Gemini Pro API for GPU error analysis.
- * Key injected via Hilt @Named from BuildConfig — never hardcoded.
- * Stack traces sanitized before transmission (AWS keys, Bearer tokens, IPs).
+ * Asks Gemini to explain a GPU error.
+ * The key comes from local.properties. It is sent as a header, because addresses end up in the log.
+ * AWS keys, Bearer tokens and some IP addresses are removed from the text before it is sent.
  */
 @Singleton
 class GeminiApiService @Inject constructor(
@@ -23,7 +24,7 @@ class GeminiApiService @Inject constructor(
     @Named("gemini_api_key") private val apiKey: String
 ) {
     private val endpoint =
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent"
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"
 
     suspend fun analyzeGpuError(stackTrace: String): Result<String> =
         withContext(Dispatchers.IO) {
@@ -32,12 +33,15 @@ class GeminiApiService @Inject constructor(
                     "Gemini API key not configured. Set GEMINI_API_KEY in local.properties."
                 }
                 val body = buildBody(redactSecrets(stackTrace))
-                val rsp  = httpClient.newCall(Request.Builder()
-                    .url("$endpoint?key=$apiKey")
+                val request = Request.Builder()
+                    .url(endpoint)
+                    .header("x-goog-api-key", apiKey)
                     .post(body.toRequestBody("application/json".toMediaType()))
-                    .build()).execute()
-                if (!rsp.isSuccessful) throw Exception("Gemini HTTP ${rsp.code}: ${rsp.message}")
-                parseResponse(rsp.body?.string() ?: throw Exception("Empty body"))
+                    .build()
+                httpClient.newCall(request).execute().use { rsp ->
+                    if (!rsp.isSuccessful) throw IOException("Gemini HTTP ${rsp.code}: ${rsp.message}")
+                    parseResponse(rsp.body?.string() ?: throw IOException("Gemini sent an empty answer"))
+                }
             }
         }
 
@@ -52,10 +56,10 @@ class GeminiApiService @Inject constructor(
     private fun parseResponse(json: String): String = try {
         JSONObject(json).getJSONArray("candidates").getJSONObject(0)
             .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text")
-    } catch (e: JSONException) { "Parse error: ${e.message}" }
+    } catch (e: JSONException) { throw IOException("Could not read the answer of Gemini: ${e.message}") }
 
     private fun redactSecrets(s: String) = s
         .replace(Regex("AKIA[A-Z0-9]{16}"), "[AWS_KEY_REDACTED]")
-        .replace(Regex("Bearer [A-Za-z0-9\-._~+/]+=*"), "[TOKEN_REDACTED]")
-        .replace(Regex("\b(?:10|172|192)\.\d{1,3}\.\d{1,3}\.\d{1,3}\b"), "[IP_REDACTED]")
+        .replace(Regex("""Bearer [A-Za-z0-9\-._~+/]+=*"""), "[TOKEN_REDACTED]")
+        .replace(Regex("""\b(?:10|172|192)\.\d{1,3}\.\d{1,3}\.\d{1,3}\b"""), "[IP_REDACTED]")
 }

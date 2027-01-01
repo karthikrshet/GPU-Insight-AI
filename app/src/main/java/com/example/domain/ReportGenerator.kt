@@ -15,10 +15,12 @@ data class ExecutiveReport(
 class ReportGenerator {
     private val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z").withZone(ZoneId.systemDefault())
 
+    private fun List<Float>.averageOrZero() = if (isEmpty()) 0.0 else average()
+
     fun generate(metrics: List<GpuMetric>, issues: List<String> = emptyList()): ExecutiveReport {
         val now   = fmt.format(Instant.now())
-        val avgT  = metrics.map { it.temperatureCelsius }.average()
-        val avgU  = metrics.map { it.utilizationPercent }.average()
+        val avgT  = metrics.map { it.temperatureCelsius }.averageOrZero()
+        val avgU  = metrics.map { it.utilizationPercent }.averageOrZero()
         val total = metrics.sumOf { it.powerDrawWatts.toDouble() }
         val carbon = if (metrics.isNotEmpty()) CarbonCalculator.calculate(total.toFloat(), 24.0) else null
 

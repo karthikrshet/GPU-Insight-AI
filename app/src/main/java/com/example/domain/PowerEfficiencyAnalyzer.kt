@@ -9,8 +9,8 @@ data class EfficiencyReport(
 )
 
 object PowerEfficiencyAnalyzer {
-    // H100 SXM5 FP16 reference: ~5.6 TFLOPS/W
-    private const val H100_REF_TFLOPS_PER_WATT = 5.6
+    // H100 SXM5, FP16 with sparsity: 1979 TFLOPS / 700 W
+    private const val H100_REF_TFLOPS_PER_WATT = 1979.0 / 700
 
     fun analyze(gpuId: Int, gpuName: String, tflops: Double, watts: Float): EfficiencyReport {
         val tfw = if (watts > 0) tflops / watts else 0.0

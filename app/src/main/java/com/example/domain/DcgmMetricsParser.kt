@@ -13,14 +13,15 @@ data class DcgmMetric(
 )
 
 object DcgmMetricsParser {
+    // The numbers are from dcgm_fields.h: https://github.com/NVIDIA/DCGM/blob/master/dcgmlib/dcgm_fields.h
     private val FIELD_NAMES = mapOf(
-        100 to "DCGM_FI_DEV_GPU_UTIL",
-        150 to "DCGM_FI_DEV_POWER_USAGE",
-        155 to "DCGM_FI_DEV_GPU_TEMP",
-        190 to "DCGM_FI_DEV_FB_USED",
-        191 to "DCGM_FI_DEV_FB_FREE",
-        201 to "DCGM_FI_DEV_ECC_SBE_VOL_TOTAL",
-        202 to "DCGM_FI_DEV_ECC_DBE_VOL_TOTAL"
+        150 to "DCGM_FI_DEV_GPU_TEMP",
+        155 to "DCGM_FI_DEV_POWER_USAGE",
+        203 to "DCGM_FI_DEV_GPU_UTIL",
+        251 to "DCGM_FI_DEV_FB_FREE",
+        252 to "DCGM_FI_DEV_FB_USED",
+        310 to "DCGM_FI_DEV_ECC_SBE_VOL_TOTAL",
+        311 to "DCGM_FI_DEV_ECC_DBE_VOL_TOTAL"
     )
 
     fun parseCsvLine(csv: String): DcgmMetric? = runCatching {
@@ -35,6 +36,6 @@ object DcgmMetricsParser {
     }.getOrNull()
 
     fun getEccErrors(metrics: List<DcgmMetric>): Map<String, Double> =
-        metrics.filter { it.fieldId in listOf(201, 202) }
+        metrics.filter { it.fieldId in listOf(310, 311) }
             .associate { it.fieldName to it.value }
 }

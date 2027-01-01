@@ -11,7 +11,7 @@ import javax.inject.Singleton
 class GpuInsightRepository @Inject constructor(
     private val dao: GpuInsightDao
 ) {
-    fun getRecentMetrics(): Flow<List<GpuMetric>> = dao.getRecentMetrics()
+    fun getLatestMetrics(): Flow<List<GpuMetric>> = dao.getLatestMetrics()
     fun getMetricsForGpu(gpuId: Int): Flow<List<GpuMetric>> = dao.getMetricsForGpu(gpuId)
 
     suspend fun recordMetric(metric: GpuMetric) = dao.insertMetric(metric)

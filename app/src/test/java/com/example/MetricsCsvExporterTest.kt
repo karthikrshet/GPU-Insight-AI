@@ -15,8 +15,7 @@ class MetricsCsvExporterTest {
     }
 
     @Test fun `CSV has correct row count`() {
-        val lines = MetricsCsvExporter.toCsv(listOf(sample, sample)).trim().split("
-")
+        val lines = MetricsCsvExporter.toCsv(listOf(sample, sample)).trim().lines()
         assertEquals(3, lines.size)
     }
 

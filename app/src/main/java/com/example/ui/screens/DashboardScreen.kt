@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -27,10 +26,8 @@ fun DashboardScreen(uiState: GpuInsightUiState, modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             }
         }
-        items(uiState.metrics, key = { it.id }) { metric ->
-            AnimatedVisibility(visible = true, enter = fadeIn() + slideInVertically()) {
-                GpuMetricCard(metric = metric)
-            }
+        items(uiState.metrics, key = { it.gpuId }) { metric ->
+            GpuMetricCard(metric = metric)
         }
     }
 }

@@ -30,6 +30,9 @@ fun AiAdvisorScreen(
                 when {
                     uiState.isLoadingAi -> CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.CenterHorizontally))
+                    uiState.errorMessage != null ->
+                        Text(uiState.errorMessage, style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error)
                     uiState.aiResponse.isNotEmpty() ->
                         Text(uiState.aiResponse, style = MaterialTheme.typography.bodyMedium)
                     else -> Text("Paste a GPU error/stack trace below to analyze with Gemini.",

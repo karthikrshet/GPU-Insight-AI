@@ -9,16 +9,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-
-data class GpuAlert(
-    val id: String,
-    val title: String,
-    val description: String,
-    val severity: AlertSeverity,
-    val timestamp: Long
-)
-
-enum class AlertSeverity { INFO, WARNING, CRITICAL }
+import com.example.domain.AlertSeverity
+import com.example.domain.GpuAlert
 
 @Composable
 fun AlertsScreen(alerts: List<GpuAlert> = emptyList(), modifier: Modifier = Modifier) {
@@ -27,7 +19,7 @@ fun AlertsScreen(alerts: List<GpuAlert> = emptyList(), modifier: Modifier = Modi
         Spacer(Modifier.height(16.dp))
         if (alerts.isEmpty()) {
             Card(modifier = Modifier.fillMaxWidth()) {
-                Text("No active alerts — all GPUs healthy ✓",
+                Text("No active alerts",
                     modifier = Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge)
             }
         } else {

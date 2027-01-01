@@ -16,8 +16,12 @@ object AuditHashChain {
             .digest(input.toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it) }
 
+    /** Each event must have its own hash and must start with the hash of the event before it. */
     fun verifyChain(events: List<String>, hashes: List<String>): Boolean {
         if (events.size != hashes.size) return false
-        return events.zip(hashes).all { (input, hash) -> sha256(input) == hash }
+        return events.indices.all { i ->
+            val continuesTheChain = i == 0 || events[i].startsWith("${hashes[i - 1]}|")
+            continuesTheChain && sha256(events[i]) == hashes[i]
+        }
     }
 }

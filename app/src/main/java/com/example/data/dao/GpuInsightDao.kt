@@ -7,8 +7,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface GpuInsightDao {
-    @Query("SELECT * FROM gpu_metrics ORDER BY timestamp DESC LIMIT 100")
-    fun getRecentMetrics(): Flow<List<GpuMetric>>
+    /** The newest row of each GPU, so that a list of GPUs shows each one once. */
+    @Query("SELECT * FROM gpu_metrics WHERE id IN (SELECT MAX(id) FROM gpu_metrics GROUP BY gpuId) ORDER BY gpuId")
+    fun getLatestMetrics(): Flow<List<GpuMetric>>
 
     @Query("SELECT * FROM gpu_metrics WHERE gpuId = :gpuId ORDER BY timestamp DESC LIMIT 500")
     fun getMetricsForGpu(gpuId: Int): Flow<List<GpuMetric>>

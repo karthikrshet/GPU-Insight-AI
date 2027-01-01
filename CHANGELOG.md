@@ -1,6 +1,16 @@
 # Changelog
 
 ## [Unreleased]
+### Fixed
+- The app can be built: Gradle wrapper, version catalog, application class, theme and icons were missing or wrong
+- The dashboard shows each GPU once instead of the last 100 rows
+- The alerts screen shows GPUs that are hot, busy or full instead of always saying that all are healthy
+- The Gemini key is no longer part of the address, which was written to the log; the old model is replaced
+- Errors of Gemini are shown
+- Prometheus queries with `+` or `&` arrive complete, and Triton counts as live when it is
+- Wrong DCGM field numbers, FP16 and FP8 values, CUDA version checks and attention FLOPs
+- The audit chain notices removed events
+- Old rows are removed from the database
 
 ## [1.2.0] - 2026-04-20
 ### Added
