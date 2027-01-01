@@ -14,6 +14,14 @@ val localProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
+// Robolectric would download Android itself during the tests, without trying again when that fails.
+// Gradle does it better and keeps the file.
+val robolectricAndroid: Configuration by configurations.creating { isTransitive = false }
+val robolectricAndroidFiles = tasks.register<Sync>("robolectricAndroidFiles") {
+    from(robolectricAndroid)
+    into(layout.buildDirectory.dir("robolectric-android"))
+}
+
 android {
     namespace = "com.example"
     compileSdk = 36
@@ -43,7 +51,12 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        unitTests.all { test -> test.testLogging { events("passed", "failed", "skipped") } }
+        unitTests.all { test ->
+            test.testLogging { events("passed", "failed", "skipped") }
+            test.dependsOn(robolectricAndroidFiles)
+            test.systemProperty("robolectric.offline", "true")
+            test.systemProperty("robolectric.dependency.dir", robolectricAndroidFiles.get().destinationDir.path)
+        }
     }
 }
 
@@ -80,6 +93,7 @@ dependencies {
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
     testImplementation(libs.robolectric)
+    robolectricAndroid(libs.robolectric.android14)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)
