@@ -43,6 +43,7 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all { test -> test.testLogging { events("passed", "failed", "skipped") } }
     }
 }
 
