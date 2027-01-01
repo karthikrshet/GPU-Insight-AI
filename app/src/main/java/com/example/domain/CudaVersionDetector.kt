@@ -15,13 +15,25 @@ object CudaVersionDetector {
 
     fun check(pytorchVersion: String, cudaVersion: String, computeCapability: String): CudaEnvironment {
         val required = PYTORCH_CUDA_COMPAT[pytorchVersion]
-        val compat = required != null && cudaVersion >= required
+        val compat = required != null && isAtLeast(cudaVersion, required)
         val notes = when {
+            required == null -> "PyTorch $pytorchVersion is not in the list, so this cannot be checked"
             !compat -> "PyTorch $pytorchVersion requires CUDA $required, found $cudaVersion"
-            computeCapability < "8.0" -> "CC $computeCapability may not support BF16/FP8"
+            !isAtLeast(computeCapability, "8.0") -> "CC $computeCapability may not support BF16/FP8"
             else -> "Environment compatible"
         }
         return CudaEnvironment(cudaVersion, computeCapability, compat, notes)
+    }
+
+    /** Compares the numbers and not the text, because "10.0" comes before "8.0" as text. */
+    private fun isAtLeast(version: String, minimum: String): Boolean {
+        val a = version.split(".").map { it.toIntOrNull() ?: 0 }
+        val b = minimum.split(".").map { it.toIntOrNull() ?: 0 }
+        for (i in 0 until maxOf(a.size, b.size)) {
+            val difference = a.getOrElse(i) { 0 } - b.getOrElse(i) { 0 }
+            if (difference != 0) return difference > 0
+        }
+        return true
     }
 
     fun minComputeCapability(feature: String) = when (feature) {

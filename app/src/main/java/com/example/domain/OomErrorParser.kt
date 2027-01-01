@@ -26,9 +26,9 @@ object OomErrorParser {
     }
 
     private fun extractMem(t: String): Pair<Long, Long> {
-        val req   = Regex("Tried to allocate (\d+\.?\d*) (GiB|MiB)").find(t)
-        val avail = Regex("\((\d+\.?\d*) (GiB|MiB) free\)").find(t)
-        fun toMb(v: String, u: String) = if (u == "GiB") (v.toDouble() * 1024).toLong() else v.toLong()
+        val req   = Regex("""Tried to allocate (\d+\.?\d*) (GiB|MiB)""").find(t)
+        val avail = Regex("""(\d+\.?\d*) (GiB|MiB)(?: is)? free""").find(t)
+        fun toMb(v: String, u: String) = if (u == "GiB") (v.toDouble() * 1024).toLong() else v.toDouble().toLong()
         return (req?.let { toMb(it.groupValues[1], it.groupValues[2]) } ?: 0L) to
                (avail?.let { toMb(it.groupValues[1], it.groupValues[2]) } ?: 0L)
     }

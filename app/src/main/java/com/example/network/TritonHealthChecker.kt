@@ -20,18 +20,20 @@ data class TritonStatus(
 class TritonHealthChecker @Inject constructor(
     private val httpClient: OkHttpClient
 ) {
+    /** A healthy server answers with the status 200 and an empty page, so only the status counts. */
     suspend fun check(tritonUrl: String): TritonStatus = withContext(Dispatchers.IO) {
-        runCatching {
-            val live  = get("$tritonUrl/v2/health/live").isNotEmpty()
-            val ready = get("$tritonUrl/v2/health/ready").isNotEmpty()
-            val meta  = JSONObject(get("$tritonUrl/v2"))
-            TritonStatus(live, ready, meta.optString("version", "unknown"),
-                meta.optJSONArray("extensions")?.let { arr ->
-                    (0 until arr.length()).map { arr.getString(it) }
-                } ?: emptyList())
-        }.getOrDefault(TritonStatus(false, false, "unknown", emptyList()))
+        val live  = get("$tritonUrl/v2/health/live") != null
+        val ready = get("$tritonUrl/v2/health/ready") != null
+        val meta  = runCatching { JSONObject(get("$tritonUrl/v2") ?: "{}") }.getOrDefault(JSONObject())
+        val extensions = meta.optJSONArray("extensions")
+        TritonStatus(live, ready, meta.optString("version", "unknown"),
+            List(extensions?.length() ?: 0) { extensions!!.getString(it) })
     }
 
-    private fun get(url: String) =
-        httpClient.newCall(Request.Builder().url(url).build()).execute().body?.string() ?: ""
+    /** The page, or null when the server cannot be reached or answers with an error. */
+    private fun get(url: String): String? = runCatching {
+        httpClient.newCall(Request.Builder().url(url).build()).execute().use { rsp ->
+            if (rsp.isSuccessful) rsp.body?.string() ?: "" else null
+        }
+    }.getOrNull()
 }

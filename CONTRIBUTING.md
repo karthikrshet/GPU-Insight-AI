@@ -16,6 +16,6 @@ Types: feat, fix, docs, perf, refactor, test, chore
 
 ## Code Style
 - Follow Kotlin coding conventions
-- Run `./gradlew ktlintCheck` before pushing
+- Run `./gradlew testDebugUnitTest lintDebug` before pushing
 - Write unit tests for all use cases and ViewModels
 - Aim for >80% coverage on domain layer

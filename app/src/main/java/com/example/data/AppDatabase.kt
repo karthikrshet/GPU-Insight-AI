@@ -9,7 +9,7 @@ import com.example.data.model.GpuMetric
 @Database(
     entities     = [GpuMetric::class, AuditEvent::class],
     version      = 1,
-    exportSchema = true
+    exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun gpuInsightDao(): GpuInsightDao

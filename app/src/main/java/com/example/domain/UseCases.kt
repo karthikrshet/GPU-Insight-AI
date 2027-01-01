@@ -10,7 +10,7 @@ import javax.inject.Inject
 class GetGpuMetricsUseCase @Inject constructor(
     private val repository: GpuInsightRepository
 ) {
-    operator fun invoke(): Flow<List<GpuMetric>> = repository.getRecentMetrics()
+    operator fun invoke(): Flow<List<GpuMetric>> = repository.getLatestMetrics()
 }
 
 class GetGpuHealthUseCase @Inject constructor(

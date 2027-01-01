@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.TelemetryPoller
 import com.example.data.model.GpuMetric
 import com.example.domain.*
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -19,9 +21,10 @@ data class GpuInsightUiState(
     val isPolling: Boolean       = false
 )
 
+@HiltViewModel
 class GpuInsightViewModel @Inject constructor(
     private val getMetrics:      GetGpuMetricsUseCase,
-    private val analyzeError:    AnalyzeGpuErrorUseCase,
+    private val analyzeGpuError: AnalyzeGpuErrorUseCase,
     private val telemetryPoller: TelemetryPoller
 ) : ViewModel() {
 
@@ -34,6 +37,7 @@ class GpuInsightViewModel @Inject constructor(
         _uiState.update { it.copy(isPolling = true) }
     }
 
+    @OptIn(FlowPreview::class)
     private fun observeMetrics() = viewModelScope.launch {
         getMetrics()
             .debounce(200L)
@@ -43,7 +47,7 @@ class GpuInsightViewModel @Inject constructor(
 
     fun analyzeError(stackTrace: String) = viewModelScope.launch {
         _uiState.update { it.copy(isLoadingAi = true, errorMessage = null) }
-        analyzeError.invoke(stackTrace)
+        analyzeGpuError(stackTrace)
             .onSuccess { r -> _uiState.update { it.copy(aiResponse = r, isLoadingAi = false) } }
             .onFailure { e -> _uiState.update { it.copy(errorMessage = e.message, isLoadingAi = false) } }
     }

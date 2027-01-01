@@ -1,11 +1,12 @@
 # API Documentation
 
 ## Gemini AI Integration
-GPU Insight AI uses Google Gemini Pro for GPU error analysis.
+GPU Insight AI uses Google Gemini for GPU error analysis.
 
 ### Endpoint
 ```
-POST https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key={API_KEY}
+POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent
+x-goog-api-key: {API_KEY}
 ```
 
 ### Privacy

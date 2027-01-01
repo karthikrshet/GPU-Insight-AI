@@ -15,8 +15,10 @@ class TelemetryPoller @Inject constructor(
     fun startPolling(scope: CoroutineScope, intervalMs: Long = 500L, gpuCount: Int = 8) {
         pollingJob?.cancel()
         pollingJob = scope.launch {
+            // Without this, the database would grow for ever: two rounds are saved each second.
+            repository.pruneMetricsOlderThan(days = 1)
             while (isActive) {
-                repeat(gpuCount) { gpuId -> repository.recordMetric(syntheticMetric(gpuId)) }
+                repository.recordBatch(List(gpuCount) { gpuId -> syntheticMetric(gpuId) })
                 delay(intervalMs)
             }
         }

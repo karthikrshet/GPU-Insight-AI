@@ -16,7 +16,7 @@ object FlopsCounter {
     fun attentionFlops(seqLen: Int, hiddenDim: Int, numHeads: Int, batch: Int): Long {
         val headDim = hiddenDim / numHeads
         val qkv = 3L * matmulFlops(seqLen, hiddenDim, hiddenDim)
-        val attn = batch * numHeads * matmulFlops(seqLen, seqLen, headDim).toLong()
+        val attn = numHeads * matmulFlops(seqLen, seqLen, headDim)
         val out  = matmulFlops(seqLen, hiddenDim, hiddenDim)
         return (qkv + attn + out) * batch
     }

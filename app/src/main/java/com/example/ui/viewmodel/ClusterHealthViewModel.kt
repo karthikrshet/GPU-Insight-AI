@@ -3,6 +3,7 @@ package com.example.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.domain.*
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -19,6 +20,7 @@ data class ClusterHealthState(
     val isLoading: Boolean   = true
 )
 
+@HiltViewModel
 class ClusterHealthViewModel @Inject constructor(
     private val getMetrics: GetGpuMetricsUseCase
 ) : ViewModel() {
